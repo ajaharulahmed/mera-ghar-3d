@@ -1,13 +1,7 @@
-# Mera Ghar 3D Visit
+# Mera Ghar — Realistic
 
-47 x 30 ft realistic house walkthrough — entry Poorab, bathroom Paschim
-ghar se attach (koi khidki nahi), drawing room south/corridor side
-transparent glass wall + parda, north/east fancy grill sirf drawing room me,
-left corridor se bahar exit door (koi room door nahi), personal room me
-double bed, wall ke paas sofa, almari, laptop table. Personal room se
-bagal wale room me shared wall ke beech connecting door hai, aur us room ke
-north-west corner me main corridor par khulne wala ek aur door hai
-(bahar nikalne wale corridor ke corner ke paas). Baaki room door wall ke beech me hain.
-Zoom in/out aur game jaise walk controls, page refresh nahi hota.
+Photorealistic render images se bana ghar page. Cartoon 3D nahi hai.
+Buttons: Pura Ghar, Drawing, Personal, Bedroom, Kitchen, Bathroom, Front.
+Zoom +/-, pinch, drag pan.
 
-`index.html` ek hi self-contained file hai.
+Live: https://ajaharulahmed.github.io/mera-ghar-3d/

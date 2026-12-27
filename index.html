@@ -3,80 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Mera Ghar — Realistic</title>
+<title>Mera Ghar — Realistic Virtual Tour</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;height:100dvh;overflow:hidden;background:#2a2118;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
 #stage{position:fixed;inset:0;height:100dvh;overflow:hidden;touch-action:none;cursor:grab}
-#bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.82) saturate(1.15);transform:scale(1.08)}
 #stage:active{cursor:grabbing}
-#photo{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;transform-origin:center;will-change:transform;opacity:0;transition:opacity .35s}
+#world{position:absolute;left:50%;top:50%;transform-origin:center;will-change:transform}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .3s}
 #photo.on{opacity:1}
-#title{position:fixed;top:0;left:0;right:0;padding:10px 14px;color:#fff;font-size:15px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.8);background:linear-gradient(rgba(0,0,0,.38),transparent);pointer-events:none;z-index:5}
-#title small{display:block;font-size:11px;font-weight:500;opacity:.92;margin-top:1px}
-#zoom{position:fixed;right:14px;bottom:88px;display:flex;flex-direction:column;gap:8px;z-index:6}
-#zoom button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.72);color:#fff;font-size:24px;line-height:1;backdrop-filter:blur(6px);cursor:pointer}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;background:linear-gradient(transparent,rgba(0,0,0,.72) 38%);z-index:6}
+#world.move{transition:transform .45s ease}
+.hot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:#fff;cursor:pointer;z-index:3;font-family:inherit}
+.hot .arr{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(20,16,12,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;box-shadow:0 4px 18px rgba(0,0,0,.45);animation:pulse 1.8s infinite}
+.hot .lab{font-size:12px;font-weight:700;background:rgba(20,16,12,.68);padding:3px 10px;border-radius:999px;white-space:nowrap}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#title{position:fixed;top:0;left:0;right:0;padding:10px 14px;color:#fff;font-size:16px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.85);background:linear-gradient(rgba(0,0,0,.42),transparent);pointer-events:none;z-index:5}
+#title small{display:block;font-size:11.5px;font-weight:500;opacity:.95;margin-top:2px;max-width:92%}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;color:#fff;font-size:12px;font-weight:600;background:rgba(20,16,12,.66);padding:7px 14px;border-radius:999px;z-index:5;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
+#back{position:fixed;left:14px;bottom:118px;z-index:6;border:1px solid rgba(255,255,255,.45);background:rgba(20,16,12,.75);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;backdrop-filter:blur(6px);cursor:pointer;display:none}
+#zoom{position:fixed;right:14px;bottom:118px;display:flex;flex-direction:column;gap:8px;z-index:6}
+#zoom button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,16,12,.72);color:#fff;font-size:24px;line-height:1;backdrop-filter:blur(6px);cursor:pointer}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;background:linear-gradient(transparent,rgba(0,0,0,.75) 38%);z-index:6}
 #bar::-webkit-scrollbar{display:none}
 #bar button{flex:0 0 auto;border:1px solid rgba(255,255,255,.4);background:rgba(20,16,12,.72);color:#fff;padding:10px 17px;border-radius:999px;font-size:14.5px;font-weight:600;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
 #bar button.active{background:#b4654a;border-color:#e8b298}
-#hint{position:fixed;right:16px;top:16px;color:#fff;font-size:12px;background:rgba(20,16,12,.6);padding:6px 11px;border-radius:999px;z-index:5;pointer-events:none}
-@media(max-width:560px){#title{font-size:16px}#hint{display:none}}
 </style>
 </head>
 <body>
-<div id="stage"><div id="bg"></div><img id="photo" alt="Mera Ghar"></div>
+<div id="stage"><div id="world"><img id="photo" alt="Mera Ghar"></div></div>
 <div id="title">Mera Ghar<small id="sub"></small></div>
-<div id="hint">Zoom: + − ya pinch · Ghumao: drag</div>
+<div id="hint">Drag: ghoomo · Double tap: aage · Arrow: room</div>
+<button id="back" style="display:none">← Peeche</button>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 <nav id="bar"></nav>
 <script>
-var VIEWS=[
- {id:'front',label:'Front',src:'front.jpg',sub:'Ghar ka Front · bahar se · arch entry, tin chhat, grill sirf drawing side'},
- {id:'drawing',label:'Drawing',src:'drawing.jpg',sub:'Drawing Room · sofa set, chai table, fan, ceiling light, switch + charging point, south glass + parda, north-east grill'},
- {id:'corridor',label:'Corridor',src:'corridor.jpg',sub:'Main Corridor 4 ft · ceiling light, switch board, saare room door yahi connect, end me bathroom door'},
- {id:'personal',label:'Personal',src:'personal.jpg',sub:'Personal Room · double bed, sofa, almari + mirror, laptop table, fan, light, switch + bed/table charging, dono door'},
- {id:'dusra',label:'Dusra Room',src:'dusra-room.jpg',sub:'Dusra Room · bed, sofa, almari, table, fan, light, switch + charging · door main corridor + personal connect'},
- {id:'bedroom',label:'Bedroom',src:'bedroom.jpg',sub:'Bedroom · bed, sofa, almari + mirror, table, fan, light, plant, art, switch + charging point'},
- {id:'kitchen',label:'Kitchen',src:'kitchen.jpg',sub:'Kitchen · counter, sink, stove, fridge, dining, fan, ceiling light, switch + charging point'},
- {id:'bathroom',label:'Bathroom',src:'bathroom.jpg',sub:'Bathroom + Toilet · mirror, ceiling light, exhaust, switch board · koi khidki nahi'},
- {id:'peeche',label:'Peeche Bahar',src:'peeche.jpg',sub:'Peeche Bahar · bathroom attach, exit corridor plain wall, koi room door nahi, bahar exit door'}
-];
-var stage=document.getElementById('stage'),img=document.getElementById('photo'),sub=document.getElementById('sub'),bar=document.getElementById('bar');
-var scale=1,base=1,tx=0,ty=0,cur=0;
-VIEWS.forEach(function(v,i){var b=document.createElement('button');b.textContent=v.label;b.onclick=function(){show(i)};bar.appendChild(b);var p=new Image();p.src=v.src;});
-function fit(){if(!img.naturalWidth)return;
- base=Math.max(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight);
- scale=1;tx=0;ty=0;draw();}
-function clamp(){var w=img.naturalWidth*base*scale,h=img.naturalHeight*base*scale;
- var mx=Math.max(0,(w-stage.clientWidth)/2),my=Math.max(0,(h-stage.clientHeight)/2);
- tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));}
-function draw(){clamp();img.style.width=(img.naturalWidth*base)+'px';
- img.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px) scale('+scale+')';}
-function show(i){cur=i;
- Array.prototype.forEach.call(bar.children,function(b,j){b.classList.toggle('active',j===i)});
- sub.textContent=VIEWS[i].sub;document.getElementById('bg').style.backgroundImage='url('+VIEWS[i].src+')';img.classList.remove('on');
- img.onload=function(){fit();img.classList.add('on')};img.src=VIEWS[i].src;
- if(img.complete&&img.naturalWidth){fit();img.classList.add('on')}}
-function zoomBy(f,cx,cy){var ns=Math.max(.5,Math.min(4,scale*f));
- if(cx!==undefined){var r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;
-  tx=px-(px-tx)*(ns/scale);ty=py-(py-ty)*(ns/scale);}
- scale=ns;draw();}
-document.getElementById('zin').onclick=function(){zoomBy(1.35)};
-document.getElementById('zout').onclick=function(){zoomBy(1/1.35)};
-stage.addEventListener('wheel',function(e){e.preventDefault();zoomBy(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
-var pts=new Map(),lastD=0,lastX=0,lastY=0;
-stage.addEventListener('pointerdown',function(e){stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastX=e.clientX;lastY=e.clientY});
-stage.addEventListener('pointermove',function(e){if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===2){var a=Array.from(pts.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-  if(lastD)zoomBy(d/lastD,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);lastD=d;}
- else if(pts.size===1){tx+=e.clientX-lastX;ty+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;draw();}});
-function up(e){pts.delete(e.pointerId);if(pts.size<2)lastD=0}
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('dblclick',function(e){zoomBy(scale>1.4?1/scale:1.8,e.clientX,e.clientY)});
-window.addEventListener('resize',fit);
-document.addEventListener('gesturestart',function(e){e.preventDefault()});
-show(0);
+var SCENES={
+ front:{label:'Front',src:'front.jpg',sub:'Ghar ka Front · bahar se · arch entry, poori tin roofing, grill sirf drawing side · double tap karke andar jao',hot:[{to:'corridor',x:50,y:62,lab:'Andar Corridor'}]},
+ corridor:{label:'Corridor',src:'corridor.jpg',sub:'Main Corridor 4 ft · saare room door yahi main corridor me connect · exit corridor me koi door connected nahi',hot:[{to:'drawing',x:78,y:55,lab:'Drawing'},{to:'personal',x:22,y:58,lab:'Personal'},{to:'bedroom',x:66,y:44,lab:'Bedroom'},{to:'kitchen',x:38,y:42,lab:'Kitchen'},{to:'bathroom',x:52,y:38,lab:'Bathroom'}]},
+ drawing:{label:'Drawing',src:'drawing.jpg',sub:'Drawing Room · sofa set, chai table, fan, ceiling light, switch + charging · south glass + parda, north-east grill sirf yahi',hot:[{to:'corridor',x:50,y:78,lab:'Corridor wapas'}]},
+ personal:{label:'Personal',src:'personal.jpg',sub:'Personal Room · double bed, sofa, almari, laptop table, fan, light, switch + charging · main corridor door room ke beech me, dusre room connecting door',hot:[{to:'dusra',x:82,y:52,lab:'Dusra Room'},{to:'corridor',x:30,y:78,lab:'Corridor wapas'}]},
+ dusra:{label:'Dusra Room',src:'dusra-room.jpg',sub:'Dusra Room · bed, sofa, almari, table, fan, light, switch + charging · door main corridor connect + personal connecting door',hot:[{to:'corridor',x:50,y:78,lab:'Corridor wapas'},{to:'personal',x:16,y:52,lab:'Personal'}]},
+ bedroom:{label:'Bedroom',src:'bedroom.jpg',sub:'Bedroom · bed, sofa, almari + mirror, table, fan, light, plant, art, switch + charging point',hot:[{to:'corridor',x:50,y:78,lab:'Corridor wapas'}]},
+ kitchen:{label:'Kitchen',src:'kitchen.jpg',sub:'Kitchen · counter, sink, stove, fridge, dining, fan, ceiling light, switch + charging point',hot:[{to:'corridor',x:50,y:78,lab:'Corridor wapas'},{to:'bathroom',x:84,y:50,lab:'Bathroom'}]},
+ bathroom:{label:'Bathroom',src:'bathroom.jpg',sub:'Bathroom + Toilet · mirror, ceiling light, exhaust, switch board · koi khidki nahi',hot:[{to:'peeche',x:50,y:74,lab:'Peeche Bahar'},{to:'corridor',x:18,y:74,lab:'Corridor wapas'}]},
+ peeche:{label:'Peeche Bahar',src:'peeche.jpg',sub:'Peeche Bahar · poori tin roofing, bathroom attach plain wall bina khidki, exit corridor plain wall koi room door nahi',hot:[{to:'front',x:50,y:76,lab:'Front wapas'}]}
+};
+var ROUTE=['front','corridor','drawing','corridor','personal','dusra','corridor','bedroom','kitchen','bathroom','peeche'];
+var ORDER=['front','drawing','corridor','personal','dusra','bedroom','kitchen','bathroom','peeche'];
+var stage=document.getElementById('stage'),world=document.getElementById('world'),photo=document.getElementById('photo'),sub=document.getElementById('sub'),bar=document.getElementById('bar'),backBtn=document.getElementById('back');
+var cur='front',routeIdx=0,hist=[],panX=0,panY=0,zoom=1,baseW=0,baseH=0;
+ORDER.forEach(function(id){var b=document.createElement('button');b.textContent=SCENES[id].label;b.dataset.id=id;b.onclick=function(){go(id)};bar.appendChild(b)});
+function layout(){
+ var vw=innerWidth,vh=innerHeight,ar=4/3;
+ var coverW=Math.max(vw,vh*ar),coverH=coverW/ar;
+ baseW=coverW*1.55;baseH=coverH*1.55;
+ world.style.width=baseW+'px';world.style.height=baseH+'px';
+ clampPan();apply();
+}
+function clampPan(){
+ var mx=Math.max(0,(baseW*zoom-innerWidth)/2),my=Math.max(0,(baseH*zoom-innerHeight)/2);
+ panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));
+}
+function apply(){world.style.transform='translate(calc(-50% + '+panX+'px),calc(-50% + '+panY+'px)) scale('+zoom+')'}
+function renderHot(){
+ world.querySelectorAll('.hot').forEach(function(e){e.remove()});
+ SCENES[cur].hot.forEach(function(h){
+  var b=document.createElement('button');b.className='hot';b.style.left=h.x+'%';b.style.top=h.y+'%';
+  b.innerHTML='<span class="arr">↑</span><span class="lab">'+h.lab+'</span>';
+  b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+  b.addEventListener('click',function(e){e.stopPropagation();go(h.to)});
+  world.appendChild(b);
+ });
+}
+function show(id){
+ cur=id;panX=0;panY=0;zoom=1;
+ photo.classList.remove('on');
+ var img=new Image();img.onload=function(){photo.src=img.src;photo.classList.add('on')};img.src=SCENES[id].src;
+ sub.textContent=SCENES[id].label+' · '+SCENES[id].sub;
+ bar.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.id===id)});
+ backBtn.style.display=hist.length?'block':'none';
+ renderHot();layout();
+}
+function go(id){
+ if(id===cur)return;
+ hist.push(cur);
+ var i=ROUTE.indexOf(id,routeIdx); if(i<0)i=ROUTE.indexOf(id); if(i>=0)routeIdx=i;
+ world.classList.add('move');zoom=1.25;apply();
+ setTimeout(function(){world.classList.remove('move');show(id)},180);
+}
+function forward(){
+ if(routeIdx<ROUTE.length-1){routeIdx++;go(ROUTE[routeIdx])}
+ else{routeIdx=0;go(ROUTE[0])}
+}
+backBtn.onclick=function(){if(hist.length){var p=hist.pop();routeIdx=Math.max(0,ROUTE.lastIndexOf(p,routeIdx));show(p)}};
+var pointers={},lastTap=0,lastTapX=0,lastTapY=0,dragMoved=0,pinchD=0;
+stage.addEventListener('pointerdown',function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};dragMoved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',function(e){
+ if(!pointers[e.pointerId])return;
+ var p=pointers[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y;
+ pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+ var ids=Object.keys(pointers);
+ if(ids.length===2){
+  var a=pointers[ids[0]],b=pointers[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(pinchD)zoom=Math.max(.7,Math.min(3,zoom*d/pinchD));
+  pinchD=d;dragMoved+=10;
+ }else{panX+=dx;panY+=dy;dragMoved+=Math.abs(dx)+Math.abs(dy)}
+ clampPan();apply();
+});
+function endPointer(e){
+ var wasTap=dragMoved<8;
+ delete pointers[e.pointerId];pinchD=0;
+ if(wasTap){
+  var now=Date.now();
+  if(now-lastTap<350&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){lastTap=0;forward()}
+  else{lastTap=now;lastTapX=e.clientX;lastTapY=e.clientY}
+ }
+}
+stage.addEventListener('pointerup',endPointer);
+stage.addEventListener('pointercancel',function(e){delete pointers[e.pointerId];pinchD=0});
+stage.addEventListener('dblclick',function(e){e.preventDefault()});
+stage.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(.7,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));clampPan();apply()},{passive:false});
+document.getElementById('zin').onclick=function(){zoom=Math.min(3,zoom*1.25);clampPan();apply()};
+document.getElementById('zout').onclick=function(){zoom=Math.max(.7,zoom/1.25);clampPan();apply()};
+addEventListener('keydown',function(e){
+ if(e.key==='ArrowUp'||e.key==='w')forward();
+ else if(e.key==='ArrowDown'||e.key==='s')backBtn.onclick();
+ else if(e.key==='ArrowLeft'||e.key==='a'){panX+=90;clampPan();apply()}
+ else if(e.key==='ArrowRight'||e.key==='d'){panX-=90;clampPan();apply()}
+});
+addEventListener('resize',layout);
+show('front');
 </script>
 </body>
 </html>

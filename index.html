@@ -6,13 +6,14 @@
 <title>Mera Ghar — Realistic</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#14100c;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
-#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+html,body{height:100%;height:100dvh;overflow:hidden;background:#2a2118;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
+#stage{position:fixed;inset:0;height:100dvh;overflow:hidden;touch-action:none;cursor:grab}
+#bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.82) saturate(1.15);transform:scale(1.08)}
 #stage:active{cursor:grabbing}
 #photo{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;transform-origin:center;will-change:transform;opacity:0;transition:opacity .35s}
 #photo.on{opacity:1}
-#title{position:fixed;top:0;left:0;right:0;padding:14px 18px;color:#fff;font-size:19px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.75);background:linear-gradient(rgba(0,0,0,.45),transparent);pointer-events:none;z-index:5}
-#title small{display:block;font-size:12.5px;font-weight:500;opacity:.92;margin-top:2px}
+#title{position:fixed;top:0;left:0;right:0;padding:10px 14px;color:#fff;font-size:15px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.8);background:linear-gradient(rgba(0,0,0,.38),transparent);pointer-events:none;z-index:5}
+#title small{display:block;font-size:11px;font-weight:500;opacity:.92;margin-top:1px}
 #zoom{position:fixed;right:14px;bottom:88px;display:flex;flex-direction:column;gap:8px;z-index:6}
 #zoom button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.72);color:#fff;font-size:24px;line-height:1;backdrop-filter:blur(6px);cursor:pointer}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none;background:linear-gradient(transparent,rgba(0,0,0,.72) 38%);z-index:6}
@@ -24,7 +25,7 @@ html,body{height:100%;overflow:hidden;background:#14100c;font-family:system-ui,-
 </style>
 </head>
 <body>
-<div id="stage"><img id="photo" alt="Mera Ghar"></div>
+<div id="stage"><div id="bg"></div><img id="photo" alt="Mera Ghar"></div>
 <div id="title">Mera Ghar<small id="sub"></small></div>
 <div id="hint">Zoom: + − ya pinch · Ghumao: drag</div>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
@@ -43,7 +44,7 @@ var stage=document.getElementById('stage'),img=document.getElementById('photo'),
 var scale=1,base=1,tx=0,ty=0,cur=0;
 VIEWS.forEach(function(v,i){var b=document.createElement('button');b.textContent=v.label;b.onclick=function(){show(i)};bar.appendChild(b);var p=new Image();p.src=v.src;});
 function fit(){if(!img.naturalWidth)return;
- base=(VIEWS[cur].id==='pura')?Math.min(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight):Math.max(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight);
+ base=Math.max(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight);
  scale=1;tx=0;ty=0;draw();}
 function clamp(){var w=img.naturalWidth*base*scale,h=img.naturalHeight*base*scale;
  var mx=Math.max(0,(w-stage.clientWidth)/2),my=Math.max(0,(h-stage.clientHeight)/2);
@@ -52,10 +53,10 @@ function draw(){clamp();img.style.width=(img.naturalWidth*base)+'px';
  img.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px) scale('+scale+')';}
 function show(i){cur=i;
  Array.prototype.forEach.call(bar.children,function(b,j){b.classList.toggle('active',j===i)});
- sub.textContent=VIEWS[i].sub;img.classList.remove('on');
+ sub.textContent=VIEWS[i].sub;document.getElementById('bg').style.backgroundImage='url('+VIEWS[i].src+')';img.classList.remove('on');
  img.onload=function(){fit();img.classList.add('on')};img.src=VIEWS[i].src;
  if(img.complete&&img.naturalWidth){fit();img.classList.add('on')}}
-function zoomBy(f,cx,cy){var ns=Math.max(1,Math.min(4,scale*f));
+function zoomBy(f,cx,cy){var ns=Math.max(.5,Math.min(4,scale*f));
  if(cx!==undefined){var r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;
   tx=px-(px-tx)*(ns/scale);ty=py-(py-ty)*(ns/scale);}
  scale=ns;draw();}
